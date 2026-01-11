@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Animace a vizuální efekty - Ondřej Zábrodský" />
+  <title>Animace | Ondřej Zábrodský</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.1/lib/anime.min.js"></script>
+  <style>
+    .animation-container {
+      margin: 2rem 0;
+      padding: 2rem;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #f0f0f0 0%, #e8e8e8 100%);
+      border: 2px solid #e0e0e0;
+      overflow: hidden;
+      position: relative;
+      min-height: 300px;
+      transition: all 0.3s ease;
+      z-index: 1;
+    }
+
+    /* Background animation styles */
+    #background-animation {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: -1;
+      overflow: hidden;
+      background: linear-gradient(135deg, #ffffff 0%, #f5f5f5 100%);
+      transition: background 0.5s ease;
+    }
+
+    body.dark-mode #background-animation {
+      background: linear-gradient(135deg, #121212 0%, #1a1a1a 100%);
+    }
+
+    .bg-circle {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.15;
+      filter: blur(40px);
+    }
+
+    body.dark-mode .bg-circle {
+      opacity: 0.1;
+    }
+
+    body.dark-mode .animation-container {
+      background: linear-gradient(135deg, #1f1f1f 0%, #2a2a2a 100%);
+      border-color: #333;
+    }
+
+    .animation-container:hover {
+      box-shadow: 0 10px 30px rgba(13, 110, 253, 0.2);
+      border-color: #0d6efd;
+    }
+
+    .animation-box {
+      width: 100%;
+      height: 300px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1rem;
+      background: radial-gradient(circle, rgba(13,110,253,0.05) 0%, transparent 70%);
+      border-radius: 12px;
+    }
+
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .shape {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+    }
+
+    .morphing-box {
+      width: 100px;
+      height: 100px;
+      background: linear-gradient(45deg, #0d6efd, #764ba2);
+      border-radius: 20%;
+      box-shadow: 0 10px 30px rgba(13, 110, 253, 0.4);
+    }
+
+    .pulse-ring {
+      position: absolute;
+      border: 3px solid #0d6efd;
+      border-radius: 50%;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+    }
+
+    .title-animation {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #0d6efd;
+      margin-bottom: 1rem;
+    }
+
+    body.dark-mode .title-animation {
+      color: #66aaff;
+    }
+
+    .description {
+      font-size: 0.95rem;
+      color: #555;
+      margin-top: 1rem;
+    }
+
+    body.dark-mode .description {
+      color: #ccc;
+    }
+
+    .crazy-text {
+      font-size: 4rem;
+      font-weight: 700;
+      text-align: center;
+      background: linear-gradient(45deg, #0d6efd, #764ba2, #667eea, #764ba2, #0d6efd);
+      background-size: 200% 200%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: gradientShift 3s ease infinite;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .bouncy-ball {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0d6efd, #0848c2);
+      box-shadow: 0 10px 30px rgba(13, 110, 253, 0.4);
+    }
+
+    .matrix-text {
+      font-family: 'Courier New', monospace;
+      font-size: 1.2rem;
+      text-align: center;
+      color: #0d6efd;
+      font-weight: bold;
+    }
+
+    body.dark-mode .matrix-text {
+      color: #00ff00;
+      text-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
+    }
+
+    .floating-emoji {
+      font-size: 3rem;
+      position: absolute;
+    }
+
+    .confetti {
+      position: fixed;
+      pointer-events: none;
+    }
+
+    .animation-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+  <!-- CRAZY BACKGROUND ANIMATION -->
+  <div id="background-animation"></div>
+  <header>
+    <nav class="nav-container">
+      <h1 class="logo">Ondřej Zábrodský</h1>
+      <ul class="nav-links">
+        <li><a href="index.html" data-key="nav-about">O mně</a></li>
+        <li><a href="zaliby.html" data-key="nav-interests">Záliby</a></li>
+        <li><a href="galerie.html" data-key="nav-gallery">Fotogalerie</a></li>
+        <li><a href="animace.html" class="active" data-key="nav-animations">Animace</a></li>
+      </ul>
+      <button id="dark-mode-toggle" aria-label="Přepnout tmavý režim" title="Přepnout tmavý režim" class="dark-mode-btn">🌙</button>
+      <select id="language-selector" class="language-selector">
+        <option value="cs">CZ</option>
+        <option value="en">EN</option>
+      </select>
+      <button class="hamburger" aria-label="Menu" title="Menu">☰</button>
+    </nav>
+  </header>
+
+  <main class="main-content">
+    <section class="page-header">
+      <h1 data-key="animations-title">Animace & Efekty</h1>
+      <p class="subtitle" data-key="animations-subtitle">Šílené a kreativní animace v JavaScriptu</p>
+    </section>
+
+    <div class="animation-grid">
+      <!-- 1. Morphing Shape -->
+      <div class="animation-container">
+        <h3 class="title-animation">1. Morphující Tvar</h3>
+        <div class="animation-box">
+          <div class="morphing-box"></div>
+        </div>
+        <p class="description">Tvar který se stále mění, rotuje a transformuje s elastickými animacemi</p>
+      </div>
+
+      <!-- 2. Pulse Rings -->
+      <div class="animation-container">
+        <h3 class="title-animation">2. Pulzující Kruhy</h3>
+        <div class="animation-box">
+          <div id="pulse-center" style="width: 40px; height: 40px; background: linear-gradient(45deg, #0d6efd, #764ba2); border-radius: 50%; box-shadow: 0 0 20px rgba(13, 110, 253, 0.6);"></div>
+        </div>
+        <p class="description">Radiální pulzující efekt s více vrstvami kroužků</p>
+      </div>
+
+      <!-- 3. Crazy Text -->
+      <div class="animation-container">
+        <h3 class="title-animation">3. Magický Text</h3>
+        <div class="animation-box">
+          <div class="crazy-text" id="crazy-text">ANIMACE</div>
+        </div>
+        <p class="description">Text s animovaným gradientem který se neustále pohybuje</p>
+      </div>
+
+      <!-- 4. Bouncing Ball -->
+      <div class="animation-container">
+        <h3 class="title-animation">4. Skákající Míč</h3>
+        <div class="animation-box">
+          <div class="bouncy-ball"></div>
+        </div>
+        <p class="description">Míč skákající s realistickou fyzikou a zrychlením</p>
+      </div>
+
+      <!-- 5. Matrix Rain -->
+      <div class="animation-container">
+        <h3 class="title-animation">5. Matrix Déšť</h3>
+        <div class="animation-box" id="matrix-box">
+          <div class="matrix-text">01010101</div>
+        </div>
+        <p class="description">Padající binární kód s cyberpunkovým stylem</p>
+      </div>
+
+      <!-- 6. Floating Emojis -->
+      <div class="animation-container">
+        <h3 class="title-animation">6. Létající Emojis</h3>
+        <div class="animation-box" id="emoji-box"></div>
+        <p class="description">Emojis které létají a rotují v chaotickém vzoru</p>
+      </div>
+
+      <!-- 7. Particle Explosion -->
+      <div class="animation-container">
+        <h3 class="title-animation">7. Částicová Exploze</h3>
+        <div class="animation-box" id="particle-box"></div>
+        <p class="description">Klikni v krabici pro částicovou explozi!</p>
+      </div>
+
+      <!-- 8. Wave Animation -->
+      <div class="animation-container">
+        <h3 class="title-animation">8. Vlnová Animace</h3>
+        <div class="animation-box" id="wave-box"></div>
+        <p class="description">Harmonické vlny které se pohybují v čase</p>
+      </div>
+
+      <!-- 9. Rainbow Trail -->
+      <div class="animation-container">
+        <h3 class="title-animation">9. Duha Stopa</h3>
+        <div class="animation-box" id="rainbow-box"></div>
+        <p class="description">Pohybuj myší pro barevnou stopu!</p>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-content">
+      &copy; 2025 <span data-key="footer-name">Ondřej Zábrodský</span> | Všechna práva vyhrazena
+    </div>
+  </footer>
+
+  <button id="back-to-top" title="Zpět nahoru">↑</button>
+
+  <script src="dark-mode-toggle.js"></script>
+  <script>
+    // ===== CRAZY BACKGROUND ANIMATION =====
+    const bgContainer = document.getElementById('background-animation');
+
+    // Create animated background circles with complex paths
+    function createBackgroundAnimation() {
+      const colors = [
+        'rgba(13, 110, 253, 1)',    // Blue
+        'rgba(118, 75, 162, 1)',    // Purple
+        'rgba(102, 126, 234, 1)',   // Indigo
+        'rgba(255, 107, 107, 1)',   // Red
+        'rgba(255, 193, 7, 1)'      // Gold
+      ];
+
+      for (let i = 0; i < 12; i++) {
+        const circle = document.createElement('div');
+        circle.classList.add('bg-circle');
+        const size = Math.random() * 300 + 150;
+        circle.style.width = circle.style.height = size + 'px';
+        circle.style.background = colors[i % colors.length];
+        circle.style.left = Math.random() * 100 + '%';
+        circle.style.top = Math.random() * 100 + '%';
+        
+        bgContainer.appendChild(circle);
+
+        // Create complex, chaotic animation paths
+        const duration = 8000 + Math.random() * 12000;
+        const delay = Math.random() * 4000;
+
+        anime({
+          targets: circle,
+          keyframes: [
+            {
+              translateX: Math.random() * 400 - 200,
+              translateY: Math.random() * 400 - 200,
+              duration: duration * 0.3,
+              easing: 'easeInOutCubic'
+            },
+            {
+              translateX: Math.random() * 600 - 300,
+              translateY: Math.random() * 600 - 300,
+              duration: duration * 0.4,
+              easing: 'easeInOutElastic'
+            },
+            {
+              translateX: Math.random() * 300 - 150,
+              translateY: Math.random() * 300 - 150,
+              duration: duration * 0.3,
+              easing: 'easeInOutQuad'
+            }
+          ],
+          rotate: [
+            { value: Math.random() * 360, duration: duration * 0.5, easing: 'linear' },
+            { value: Math.random() * 720, duration: duration * 0.5, easing: 'easeInOutSine' }
+          ],
+          scale: [
+            { value: 1, duration: 2000 },
+            { value: 1.5, duration: 3000, easing: 'easeInOutElastic' },
+            { value: 0.8, duration: 2000 },
+            { value: 1.2, duration: duration - 7000 }
+          ],
+          opacity: [
+            { value: 0.05, duration: 1500 },
+            { value: 0.25, duration: 2000, easing: 'easeInOutQuad' },
+            { value: 0.08, duration: 1500 },
+            { value: 0.2, duration: duration - 5000 }
+          ],
+          loop: true,
+          direction: 'alternate',
+          delay: delay
+        });
+      }
+    }
+
+    // Create gradient shift animation
+    function animateBackgroundGradient() {
+      let hue = 0;
+      anime({
+        targets: bgContainer,
+        duration: 20000,
+        loop: true,
+        update: () => {
+          hue = (hue + 0.5) % 360;
+        }
+      });
+    }
+
+    // Mouse follow effect for background
+    function setupMouseFollowEffect() {
+      let mouseX = 0;
+      let mouseY = 0;
+
+      document.addEventListener('mousemove', (e) => {
+        mouseX = e.clientX / window.innerWidth;
+        mouseY = e.clientY / window.innerHeight;
+
+        const circles = document.querySelectorAll('.bg-circle');
+        circles.forEach((circle, index) => {
+          const distance = (index + 1) * 30;
+          const offsetX = mouseX * distance;
+          const offsetY = mouseY * distance;
+
+          anime.set(circle, {
+            filter: `blur(${40 + mouseX * 20}px) brightness(${1 + mouseY * 0.2})`
+          });
+        });
+      });
+    }
+
+    // Create floating aurora effect
+    function createAuroraEffect() {
+      const aurora = document.createElement('div');
+      aurora.style.position = 'fixed';
+      aurora.style.top = '0';
+      aurora.style.left = '0';
+      aurora.style.width = '100%';
+      aurora.style.height = '100%';
+      aurora.style.background = 'radial-gradient(ellipse at 50% 0%, rgba(102, 126, 234, 0.15), transparent 70%)';
+      aurora.style.pointerEvents = 'none';
+      aurora.style.zIndex = '-1';
+      bgContainer.appendChild(aurora);
+
+      anime({
+        targets: aurora,
+        opacity: [0.1, 0.4, 0.1],
+        duration: 6000,
+        loop: true,
+        easing: 'easeInOutSine'
+      });
+    }
+
+    // Crazy glow effect that follows cursor
+    function createCursorGlow() {
+      const glow = document.createElement('div');
+      glow.style.position = 'fixed';
+      glow.style.width = '300px';
+      glow.style.height = '300px';
+      glow.style.borderRadius = '50%';
+      glow.style.background = 'radial-gradient(circle, rgba(13, 110, 253, 0.3), transparent)';
+      glow.style.pointerEvents = 'none';
+      glow.style.zIndex = '-1';
+      glow.style.filter = 'blur(60px)';
+      glow.style.display = 'none';
+      bgContainer.appendChild(glow);
+
+      document.addEventListener('mousemove', (e) => {
+        glow.style.display = 'block';
+        anime.set(glow, {
+          left: e.clientX - 150 + 'px',
+          top: e.clientY - 150 + 'px'
+        });
+      });
+
+      document.addEventListener('mouseleave', () => {
+        glow.style.display = 'none';
+      });
+    }
+
+    // Pulsing background energy
+    function createPulsingEnergy() {
+      const energy = document.createElement('div');
+      energy.style.position = 'fixed';
+      energy.style.top = '50%';
+      energy.style.left = '50%';
+      energy.style.transform = 'translate(-50%, -50%)';
+      energy.style.width = '200px';
+      energy.style.height = '200px';
+      energy.style.borderRadius = '50%';
+      energy.style.background = 'radial-gradient(circle, rgba(255, 107, 107, 0.4), transparent)';
+      energy.style.pointerEvents = 'none';
+      energy.style.zIndex = '-1';
+      bgContainer.appendChild(energy);
+
+      anime({
+        targets: energy,
+        width: [200, 600, 200],
+        height: [200, 600, 200],
+        opacity: [0.4, 0, 0.4],
+        duration: 4000,
+        loop: true,
+        easing: 'easeInOutSine'
+      });
+    }
+
+    // Initialize all background animations
+    createBackgroundAnimation();
+    animateBackgroundGradient();
+    setupMouseFollowEffect();
+    createAuroraEffect();
+    createCursorGlow();
+    createPulsingEnergy();
+
+    // ===== CRAZY ANIMATIONS =====
+
+    // 1. MORPHING BOX
+    anime({
+      targets: '.morphing-box',
+      borderRadius: ['20%', '50%', '20%', '30%', '20%'],
+      rotate: [0, 360],
+      scale: [1, 1.2, 0.9, 1.1, 1],
+      duration: 4000,
+      easing: 'easeInOutSine',
+      loop: true,
+      direction: 'alternate'
+    });
+
+    // 2. PULSE RINGS
+    function createPulseRings() {
+      const center = document.getElementById('pulse-center');
+      for (let i = 0; i < 3; i++) {
+        const ring = document.createElement('div');
+        ring.classList.add('pulse-ring');
+        ring.style.width = ring.style.height = '40px';
+        center.parentElement.appendChild(ring);
+
+        anime({
+          targets: ring,
+          width: 200 + i * 80,
+          height: 200 + i * 80,
+          opacity: [0.8, 0],
+          duration: 2000 + i * 500,
+          easing: 'easeOutQuad',
+          loop: true,
+          delay: i * 300
+        });
+      }
+    }
+    createPulseRings();
+
+    // 3. MATRIX RAIN
+    function createMatrixRain() {
+      const matrixBox = document.getElementById('matrix-box');
+      matrixBox.innerHTML = '';
+      
+      for (let i = 0; i < 8; i++) {
+        const char = document.createElement('div');
+        char.textContent = Math.random() > 0.5 ? '1' : '0';
+        char.style.position = 'absolute';
+        char.style.left = Math.random() * 100 + '%';
+        char.style.top = '-50px';
+        char.style.color = Math.random() > 0.7 ? '#00ff00' : '#0d6efd';
+        char.style.fontSize = '1.5rem';
+        char.style.fontWeight = 'bold';
+        char.style.fontFamily = "'Courier New', monospace";
+        matrixBox.appendChild(char);
+
+        anime({
+          targets: char,
+          top: '300px',
+          opacity: [1, 0],
+          rotate: [0, Math.random() * 360],
+          duration: 3000 + Math.random() * 2000,
+          easing: 'easeInQuad',
+          delay: Math.random() * 1000,
+          complete: () => char.remove()
+        });
+      }
+
+      setTimeout(createMatrixRain, 3000);
+    }
+    createMatrixRain();
+
+    // 4. FLOATING EMOJIS
+    function createFloatingEmojis() {
+      const emojiBox = document.getElementById('emoji-box');
+      const emojis = ['🚗', '📸', '🥊', '⚡', '🌀', '✨', '🎯', '🔥'];
+
+      emojis.forEach((emoji, index) => {
+        const floater = document.createElement('div');
+        floater.classList.add('floating-emoji');
+        floater.textContent = emoji;
+        floater.style.left = Math.random() * 100 + '%';
+        floater.style.top = Math.random() * 100 + '%';
+        emojiBox.appendChild(floater);
+
+        anime({
+          targets: floater,
+          translateX: [0, Math.random() * 200 - 100],
+          translateY: [0, Math.random() * 200 - 100],
+          rotate: [0, Math.random() * 720],
+          opacity: [1, 0.3, 1],
+          scale: [1, 1.5, 0.8, 1.2, 1],
+          duration: 4000 + Math.random() * 2000,
+          easing: 'easeInOutElastic',
+          loop: true,
+          delay: index * 200
+        });
+      });
+    }
+    createFloatingEmojis();
+
+    // 5. BOUNCING BALL WITH PHYSICS
+    function createBouncingBall() {
+      const ball = document.querySelector('.bouncy-ball');
+      const container = ball.closest('.animation-box');
+      const gravity = 0.6;
+      let velocity = 0;
+      let position = 50;
+
+      anime({
+        targets: ball,
+        top: [
+          { value: 0, duration: 200 },
+          { value: 200, duration: 400 },
+          { value: 50, duration: 300 },
+          { value: 180, duration: 350 },
+          { value: 80, duration: 300 },
+          { value: 150, duration: 350 }
+        ],
+        easing: 'easeInQuad',
+        loop: true
+      });
+
+      anime({
+        targets: ball,
+        translateX: [
+          { value: -100, duration: 1000 },
+          { value: 100, duration: 1000 }
+        ],
+        easing: 'easeInOutSine',
+        loop: true,
+        direction: 'alternate'
+      });
+    }
+    createBouncingBall();
+
+    // 6. PARTICLE EXPLOSION
+    function setupParticleExplosion() {
+      const particleBox = document.getElementById('particle-box');
+      
+      particleBox.addEventListener('click', function(e) {
+        const rect = this.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        for (let i = 0; i < 30; i++) {
+          const particle = document.createElement('div');
+          particle.classList.add('particle');
+          particle.style.left = x + 'px';
+          particle.style.top = y + 'px';
+          particle.style.width = particle.style.height = Math.random() * 20 + 5 + 'px';
+          particle.style.background = `hsl(${Math.random() * 360}, 100%, 50%)`;
+          this.appendChild(particle);
+
+          const angle = (Math.PI * 2 * i) / 30;
+          const velocity = 5 + Math.random() * 5;
+
+          anime({
+            targets: particle,
+            translateX: Math.cos(angle) * velocity * 40,
+            translateY: Math.sin(angle) * velocity * 40,
+            scale: [1, 0],
+            opacity: [1, 0],
+            duration: 1000 + Math.random() * 500,
+            easing: 'easeOutQuad',
+            complete: () => particle.remove()
+          });
+        }
+      });
+    }
+    setupParticleExplosion();
+
+    // 7. WAVE ANIMATION
+    function createWaveAnimation() {
+      const waveBox = document.getElementById('wave-box');
+      const waveHeight = 60;
+      
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(svgNS, 'svg');
+      svg.setAttribute('width', '100%');
+      svg.setAttribute('height', '100%');
+      svg.setAttribute('viewBox', '0 0 400 300');
+      svg.setAttribute('style', 'position: absolute; top: 0; left: 0;');
+
+      const path = document.createElementNS(svgNS, 'path');
+      path.setAttribute('d', 'M0,150 Q100,100 200,150 T400,150');
+      path.setAttribute('stroke', '#0d6efd');
+      path.setAttribute('stroke-width', '3');
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke-linecap', 'round');
+      svg.appendChild(path);
+      waveBox.appendChild(svg);
+
+      let offset = 0;
+      anime({
+        targets: path,
+        duration: 5000,
+        loop: true,
+        easing: 'linear',
+        update: function(anim) {
+          offset = anim.progress * 200;
+          path.setAttribute('d', `M${-offset},150 Q${100-offset},100 ${200-offset},150 T${400-offset},150 M${400-offset},150 Q${500-offset},100 ${600-offset},150 T${800-offset},150`);
+        }
+      });
+    }
+    createWaveAnimation();
+
+    // 8. RAINBOW TRAIL
+    function setupRainbowTrail() {
+      const rainbowBox = document.getElementById('rainbow-box');
+      let isDrawing = false;
+
+      rainbowBox.addEventListener('mouseenter', () => { isDrawing = true; });
+      rainbowBox.addEventListener('mouseleave', () => { isDrawing = false; });
+
+      rainbowBox.addEventListener('mousemove', (e) => {
+        if (!isDrawing) return;
+
+        const rect = rainbowBox.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        const dot = document.createElement('div');
+        dot.style.position = 'absolute';
+        dot.style.left = x + 'px';
+        dot.style.top = y + 'px';
+        dot.style.width = '15px';
+        dot.style.height = '15px';
+        dot.style.borderRadius = '50%';
+        dot.style.background = `hsl(${Math.random() * 360}, 100%, 50%)`;
+        dot.style.pointerEvents = 'none';
+        rainbowBox.appendChild(dot);
+
+        anime({
+          targets: dot,
+          scale: [1, 0],
+          opacity: [1, 0],
+          duration: 800,
+          easing: 'easeOutQuad',
+          complete: () => dot.remove()
+        });
+      });
+    }
+    setupRainbowTrail();
+
+    // Back to top button
+    const backToTopBtn = document.getElementById('back-to-top');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 300) {
+        backToTopBtn.classList.add('show');
+      } else {
+        backToTopBtn.classList.remove('show');
+      }
+    });
+
+    backToTopBtn.addEventListener('click', () => {
+      anime({
+        targets: window,
+        scrollTop: 0,
+        duration: 1000,
+        easing: 'easeInOutQuad'
+      });
+    });
+
+    // Hamburger menu
+    const hamburger = document.querySelector('.hamburger');
+    const nav = document.querySelector('.nav-container');
+
+    hamburger.addEventListener('click', () => {
+      nav.classList.toggle('nav-open');
+    });
+
+    // Language translations
+    const translations = {
+      cs: {
+        "nav-about": "O mně",
+        "nav-interests": "Záliby",
+        "nav-gallery": "Fotogalerie",
+        "nav-animations": "Animace",
+        "animations-title": "Animace & Efekty",
+        "animations-subtitle": "Šílené a kreativní animace v JavaScriptu",
+        "footer-name": "Ondřej Zábrodský"
+      },
+      en: {
+        "nav-about": "About Me",
+        "nav-interests": "Interests",
+        "nav-gallery": "Photo Gallery",
+        "nav-animations": "Animations",
+        "animations-title": "Animations & Effects",
+        "animations-subtitle": "Crazy and creative JavaScript animations",
+        "footer-name": "Ondřej Zábrodský"
+      }
+    };
+
+    function setLanguage(lang) {
+      document.querySelectorAll('[data-key]').forEach(element => {
+        const key = element.getAttribute('data-key');
+        if (translations[lang] && translations[lang][key]) {
+          element.innerHTML = translations[lang][key];
+        }
+      });
+      localStorage.setItem('selectedLanguage', lang);
+    }
+
+    // Language selector
+    const languageSelector = document.getElementById('language-selector');
+    languageSelector.addEventListener('change', (e) => {
+      setLanguage(e.target.value);
+    });
+
+    // Load saved language or default to Czech
+    const savedLang = localStorage.getItem('selectedLanguage') || 'cs';
+    languageSelector.value = savedLang;
+    setLanguage(savedLang);
+
+    // Page entrance animation
+    anime({
+      targets: '.page-header',
+      opacity: [0, 1],
+      translateY: [30, 0],
+      duration: 1000,
+      easing: 'easeOutCubic'
+    });
+
+    anime({
+      targets: '.animation-container',
+      opacity: [0, 1],
+      translateY: [40, 0],
+      duration: 800,
+      delay: anime.stagger(100, { start: 400 }),
+      easing: 'easeOutCubic'
+    });
+  </script>
+</body>
+</html>

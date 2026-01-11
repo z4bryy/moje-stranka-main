@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Portfolio Ondřeje Zábrodského - Auta, fotografování a box" />
+  <meta property="og:title" content="Ondřej Zábrodský - Portfolio" />
+  <meta property="og:description" content="Nadšenec do aut, fotografování a boxu" />
+  <meta property="og:type" content="website" />
+  <title>O mně | Ondřej Zábrodský</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+  <!-- Přidáme anime.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.1/lib/anime.min.js"></script>
+
+  <style>
+  /* Scroll Progress Bar */
+  #scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #0d6efd, #764ba2, #667eea);
+    background-size: 200% 100%;
+    width: 0%;
+    z-index: 1000;
+    box-shadow: 0 0 10px rgba(13, 110, 253, 0.6);
+    animation: gradientFlow 3s ease infinite;
+  }
+
+  @keyframes gradientFlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  /* Floating Action Button */
+  #floating-button {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #0d6efd, #764ba2);
+    color: white;
+    border: none;
+    cursor: pointer;
+    z-index: 500;
+    font-size: 1.5rem;
+    box-shadow: 0 8px 24px rgba(13, 110, 253, 0.4);
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #floating-button:hover {
+    transform: scale(1.15) translateY(-5px);
+    box-shadow: 0 12px 32px rgba(13, 110, 253, 0.6);
+  }
+
+  #floating-button.hide {
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(0);
+  }
+
+  /* Contact Menu */
+  .contact-menu {
+    position: fixed;
+    bottom: 110px;
+    right: 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    opacity: 0;
+    visibility: hidden;
+    z-index: 499;
+  }
+
+  .contact-menu.active {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .contact-menu a {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    text-decoration: none;
+    font-size: 1.2rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    transition: all 0.3s ease;
+    opacity: 0;
+    transform: translateY(10px) scale(0.8);
+  }
+
+  .contact-menu.active a {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  .contact-menu a:nth-child(1) { transition-delay: 50ms; background: linear-gradient(135deg, #667eea, #764ba2); }
+  .contact-menu a:nth-child(2) { transition-delay: 100ms; background: #FF6B6B; }
+  .contact-menu a:nth-child(3) { transition-delay: 150ms; background: #4ECDC4; }
+
+  .contact-menu a:hover {
+    transform: scale(1.2);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  }
+
+  /* Text Reveal Animation */
+  .reveal-text {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  .reveal-text.revealed {
+    opacity: 1;
+    transform: translateY(0);
+    animation: revealText 0.8s ease forwards;
+  }
+
+  @keyframes revealText {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Navbar hide/show on scroll */
+  header {
+    transition: transform 0.3s ease;
+  }
+
+  header.nav-hide {
+    transform: translateY(-100%);
+  }
+
+  /* Section color transitions */
+  .section-hero {
+    transition: background-color 0.3s ease;
+  }
+
+  /* Scroll Spy */
+  .nav-links a {
+    position: relative;
+  }
+
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    left: 0;
+    width: 0%;
+    height: 2px;
+    background: linear-gradient(90deg, #0d6efd, #764ba2);
+    transition: width 0.3s ease;
+  }
+
+  .nav-links a.active::after {
+    width: 100%;
+  }
+
+  /* Page transition */
+  body.page-enter {
+    animation: pageEnter 0.6s ease-out forwards;
+  }
+
+  @keyframes pageEnter {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  body.dark-mode #scroll-progress {
+    box-shadow: 0 0 10px rgba(102, 170, 255, 0.6);
+  }
+
+  body.dark-mode #floating-button {
+    box-shadow: 0 8px 24px rgba(51, 153, 255, 0.4);
+  }
+
+  body.dark-mode #floating-button:hover {
+    box-shadow: 0 12px 32px rgba(51, 153, 255, 0.6);
+  }
+
+  @media (max-width: 600px) {
+    #floating-button {
+      width: 50px;
+      height: 50px;
+      bottom: 20px;
+      right: 20px;
+      font-size: 1.2rem;
+    }
+
+    .contact-menu {
+      bottom: 80px;
+      right: 20px;
+    }
+  }
+  </style>
+</head>
+<body>
+  <!-- Scroll Progress Bar -->
+  <div id="scroll-progress"></div>
+
+  <!-- Floating Contact Button -->
+  <button id="floating-button" aria-label="Kontakt" title="Kontakt">
+    <i class="fas fa-envelope"></i>
+  </button>
+
+  <!-- Contact Menu -->
+  <div class="contact-menu">
+    <a href="mailto:your-email@example.com" title="Email" aria-label="Email">
+      <i class="fas fa-envelope"></i>
+    </a>
+    <a href="https://instagram.com" target="_blank" title="Instagram" aria-label="Instagram">
+      <i class="fab fa-instagram"></i>
+    </a>
+    <a href="https://facebook.com" target="_blank" title="Facebook" aria-label="Facebook">
+      <i class="fab fa-facebook"></i>
+    </a>
+  </div>
+
+  <header>
+    <nav class="nav-container">
+      <h1 class="logo">Ondřej Zábrodský</h1>
+      <ul class="nav-links">
+        <li><a href="index.html" class="active" data-key="nav-about">O mně</a></li>
+        <li><a href="zaliby.html" data-key="nav-interests">Záliby</a></li>
+        <li><a href="galerie.html" data-key="nav-gallery">Fotogalerie</a></li>
+        <li><a href="animace.html" data-key="nav-animations">Animace</a></li>
+      </ul>
+      <button id="dark-mode-toggle" aria-label="Přepnout tmavý režim" title="Přepnout tmavý režim" class="dark-mode-btn">🌙</button>
+      <select id="language-selector" class="language-selector">
+        <option value="cs">CZ</option>
+        <option value="en">EN</option>
+      </select>
+      <button class="hamburger" aria-label="Menu" title="Menu">☰</button>
+    </nav>
+  </header>
+
+  <main class="main-content">
+    <section class="hero">
+      <h1 data-key="hero-name">Ondřej Zábrodský</h1>
+      <p data-key="hero-subtitle">Nadšenec do aut, fotografování a boxu</p>
+    </section>
+
+    <section class="about">
+      <h2 data-key="about-title">O mně</h2>
+      <article class="card">
+        <p data-key="about-text-1">Ahoj! Jmenuji se <strong>Ondřej Zábrodský</strong> a jsem nadšenec do tří věcí: <strong>aut</strong>, <strong>fotografování</strong> a <strong>boxu</strong>.</p>
+        <p data-key="about-text-2">Auta jsou mojí vášní už od dětství – baví mě na nich vše od zvuku až po aerodynamiku.</p>
+        <p data-key="about-text-3">Rád zachycuji svět skrz objektiv fotoaparátu a box mi pomáhá držet se v kondici a učit se disciplíně.</p>
+        <p data-key="about-text-4">Na tomto webu najdeš informace o mých zálibách, fotkách i možnost, jak mě kontaktovat.</p>
+      </article>
+    </section>
+
+    <section class="interests">
+      <h2 data-key="interests-title">Záliby</h2>
+      <div class="interest-grid">
+        <div class="interest-card">
+          <i class="fas fa-car"></i>
+          <h3 data-key="interest-cars-title">Auta</h3>
+          <p data-key="interest-cars-desc">Moje vášeň pro automobily od dětství. Zvuk motoru, design, rychlost – vše mě fascinuje.</p>
+          <a href="zaliba-auta.html" class="btn" data-key="learn-more">Zjistit více</a>
+        </div>
+        <div class="interest-card">
+          <i class="fas fa-camera"></i>
+          <h3 data-key="interest-photo-title">Fotografování</h3>
+          <p data-key="interest-photo-desc">Zachycuji krásu světa skrz objektiv. Od krajin po portréty, vždy hledám ten pravý moment.</p>
+          <a href="zaliba-fotografovani.html" class="btn" data-key="learn-more">Zjistit více</a>
+        </div>
+        <div class="interest-card">
+          <i class="fas fa-fist-raised"></i>
+          <h3 data-key="interest-boxing-title">Box</h3>
+          <p data-key="interest-boxing-desc">Box mi pomáhá udržovat kondici a disciplínu. Je to nejen sport, ale i životní filozofie.</p>
+          <a href="zaliba-box.html" class="btn" data-key="learn-more">Zjistit více</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="contact">
+      <h2 data-key="contact-title">Kontaktuj mě</h2>
+      <p class="contact-intro" data-key="contact-intro">Máš zájem o mou tvorbu nebo chceš vědět více? Neváhej se ozvat!</p>
+      <div class="contact-content">
+        <div class="contact-info">
+          <h3 data-key="contact-email-label">Email</h3>
+          <p><a href="mailto:your-email@example.com">your-email@example.com</a></p>
+        </div>
+        <div class="contact-socials">
+          <h3 data-key="contact-socials-label">Sociální sítě</h3>
+          <div class="social-links">
+            <a href="https://instagram.com" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram">
+              <i class="fab fa-instagram"></i>
+            </a>
+            <a href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook">
+              <i class="fab fa-facebook"></i>
+            </a>
+            <a href="https://twitter.com" target="_blank" rel="noopener" aria-label="Twitter" title="Twitter">
+              <i class="fab fa-twitter"></i>
+            </a>
+            <a href="https://linkedin.com" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn">
+              <i class="fab fa-linkedin"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-content">
+      &copy; 2025 <span data-key="footer-name">Ondřej Zábrodský</span> | Všechna práva vyhrazena
+    </div>
+  </footer>
+
+  <button id="back-to-top" title="Zpět nahoru">↑</button>
+
+  <script src="dark-mode-toggle.js"></script>
+<script>
+    // ===== ADVANCED BACKGROUND ANIMATION SYSTEM =====
+    const bg = document.getElementById("background-animation");
+    const particles = [];
+    const maxParticles = 25;
+
+    class Particle {
+      constructor(x, y, size, color) {
+        this.element = document.createElement("div");
+        this.element.classList.add("circle");
+        this.size = size;
+        this.color = color;
+        this.x = x;
+        this.y = y;
+        this.vx = (Math.random() - 0.5) * 3;
+        this.vy = (Math.random() - 0.5) * 3;
+        this.angle = Math.random() * 360;
+        this.angularVelocity = (Math.random() - 0.5) * 4;
+        this.lifespan = 1;
+        
+        this.element.style.width = this.element.style.height = `${size}px`;
+        this.element.style.background = color;
+        this.element.style.position = 'absolute';
+        this.element.style.borderRadius = '50%';
+        this.element.style.top = `${y}px`;
+        this.element.style.left = `${x}px`;
+        this.element.style.zIndex = '-1';
+        
+        bg.appendChild(this.element);
+      }
+
+      update(width, height) {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.angle += this.angularVelocity;
+
+        // Bounce off edges
+        if (this.x < 0 || this.x + this.size > width) this.vx *= -1;
+        if (this.y < 0 || this.y + this.size > height) this.vy *= -1;
+
+        // Wrap around
+        this.x = Math.max(0, Math.min(width - this.size, this.x));
+        this.y = Math.max(0, Math.min(height - this.size, this.y));
+
+        // Update DOM
+        this.element.style.left = `${this.x}px`;
+        this.element.style.top = `${this.y}px`;
+        this.element.style.opacity = this.lifespan;
+        this.element.style.transform = `scale(${this.lifespan}) rotate(${this.angle}deg)`;
+
+        this.lifespan -= 0.002;
+      }
+
+      isAlive() {
+        return this.lifespan > 0;
+      }
+    }
+
+    // Create initial particles with anime.js
+    function createInitialParticles() {
+      for (let i = 0; i < 15; i++) {
+        const circle = document.createElement("div");
+        circle.classList.add("circle");
+        const size = Math.random() * 80 + 30;
+        const hue = Math.random() * 360;
+        
+        circle.style.width = circle.style.height = `${size}px`;
+        circle.style.background = `hsl(${hue}, 70%, 60%)`;
+        circle.style.top = `${Math.random() * 100}%`;
+        circle.style.left = `${Math.random() * 100}%`;
+        circle.style.opacity = Math.random() * 0.5 + 0.2;
+        
+        bg.appendChild(circle);
+
+        // Complex multi-stage animation
+        anime({
+          targets: circle,
+          keyframes: [
+            {
+              translateX: Math.random() * 200 - 100,
+              translateY: Math.random() * 150 - 75,
+              duration: 2000,
+              easing: 'easeInOutQuad'
+            },
+            {
+              translateX: Math.random() * 300 - 150,
+              translateY: Math.random() * 300 - 150,
+              duration: 3000,
+              easing: 'easeInOutCubic'
+            },
+            {
+              translateX: Math.random() * 200 - 100,
+              translateY: Math.random() * 150 - 75,
+              duration: 2500,
+              easing: 'easeInOutQuad'
+            }
+          ],
+          rotate: [
+            { value: 180, duration: 4000, easing: 'linear' },
+            { value: 540, duration: 5000, easing: 'easeInOutSine' },
+            { value: 720, duration: 3000, easing: 'linear' }
+          ],
+          scale: [
+            { value: 1, duration: 2000 },
+            { value: 1.3, duration: 2000, easing: 'easeInOutElastic' },
+            { value: 0.8, duration: 2000, easing: 'easeInOutElastic' },
+            { value: 1, duration: 2000 }
+          ],
+          opacity: [
+            { value: 0.15, duration: 1000 },
+            { value: 0.6, duration: 1500, easing: 'easeInOutQuad' },
+            { value: 0.25, duration: 1500, easing: 'easeInOutQuad' },
+            { value: 0.4, duration: 1000 }
+          ],
+          direction: 'alternate',
+          loop: true,
+          easing: 'easeInOutSine',
+          delay: Math.random() * 3000
+        });
+      }
+    }
+
+    // Animate text elements on load
+    function animateHeroText() {
+      anime({
+        targets: '.hero h1',
+        opacity: [0, 1],
+        translateY: [30, 0],
+        duration: 1200,
+        easing: 'easeOutCubic'
+      });
+
+      anime({
+        targets: '.hero p',
+        opacity: [0, 1],
+        translateY: [20, 0],
+        duration: 1000,
+        delay: 300,
+        easing: 'easeOutCubic'
+      });
+
+      // Stagger animate about cards
+      anime({
+        targets: '.about .card',
+        opacity: [0, 1],
+        translateX: [-30, 0],
+        duration: 800,
+        delay: anime.stagger(150),
+        easing: 'easeOutCubic'
+      });
+
+      // Stagger animate interest cards
+      anime({
+        targets: '.interest-card',
+        opacity: [0, 1],
+        translateY: [40, 0],
+        duration: 1000,
+        delay: anime.stagger(200, { start: 800 }),
+        easing: 'easeOutCubic'
+      });
+    }
+
+    // Scroll-triggered animations
+    function setupScrollAnimations() {
+      const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -100px 0px'
+      };
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            anime({
+              targets: entry.target,
+              opacity: [0, 1],
+              translateY: [30, 0],
+              duration: 800,
+              easing: 'easeOutCubic'
+            });
+            observer.unobserve(entry.target);
+          }
+        });
+      }, observerOptions);
+
+      document.querySelectorAll('.interest-card, .card').forEach((el) => {
+        if (!el.classList.contains('animated')) {
+          observer.observe(el);
+          el.classList.add('animated');
+        }
+      });
+    }
+
+    // Interactive hover effect on cards
+    function setupCardHoverEffects() {
+      document.querySelectorAll('.interest-card').forEach((card) => {
+        card.addEventListener('mouseenter', () => {
+          anime({
+            targets: card.querySelector('i'),
+            scale: [1, 1.3],
+            rotate: [0, 10],
+            duration: 600,
+            easing: 'easeOutElastic(1, 0.6)'
+          });
+        });
+
+        card.addEventListener('mouseleave', () => {
+          anime({
+            targets: card.querySelector('i'),
+            scale: 1,
+            rotate: 0,
+            duration: 400,
+            easing: 'easeOutQuad'
+          });
+        });
+      });
+    }
+
+    // Parallax effect on scroll
+    function setupParallaxEffect() {
+      window.addEventListener('scroll', () => {
+        const scrolled = window.pageYOffset;
+        const parallaxElements = document.querySelectorAll('.circle');
+        
+        parallaxElements.forEach((el, index) => {
+          const speed = 0.5 + (index % 3) * 0.2;
+          el.style.transform = `translateY(${scrolled * speed * 0.1}px)`;
+        });
+      });
+    }
+
+    // Create floating text animation
+    function createFloatingText() {
+      const heroSection = document.querySelector('.hero');
+      if (!heroSection) return;
+
+      const words = ['🚗', '📸', '🥊'];
+      
+      words.forEach((word, index) => {
+        const span = document.createElement('span');
+        span.textContent = word;
+        span.style.position = 'fixed';
+        span.style.pointerEvents = 'none';
+        span.style.fontSize = '3rem';
+        span.style.opacity = '0.1';
+        span.style.zIndex = '-1';
+        span.style.fontWeight = 'bold';
+        document.body.appendChild(span);
+
+        anime({
+          targets: span,
+          left: [window.innerWidth * (0.2 + index * 0.3), window.innerWidth * (0.15 + index * 0.3)],
+          top: [window.innerHeight, -100],
+          opacity: [0, 0.2, 0],
+          rotate: [0, 360],
+          duration: 8000 + index * 2000,
+          easing: 'linear',
+          loop: true,
+          delay: index * 1000
+        });
+      });
+    }
+
+    // Button click ripple effect
+    function setupButtonRipples() {
+      document.querySelectorAll('.btn').forEach((btn) => {
+        btn.addEventListener('click', function(e) {
+          const rect = this.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+
+          const ripple = document.createElement('span');
+          ripple.style.position = 'absolute';
+          ripple.style.left = `${x}px`;
+          ripple.style.top = `${y}px`;
+          ripple.style.width = ripple.style.height = '10px';
+          ripple.style.background = 'rgba(255, 255, 255, 0.5)';
+          ripple.style.borderRadius = '50%';
+          ripple.style.pointerEvents = 'none';
+          ripple.style.transform = 'translate(-50%, -50%)';
+          this.style.position = 'relative';
+          this.style.overflow = 'hidden';
+          this.appendChild(ripple);
+
+          anime({
+            targets: ripple,
+            width: 300,
+            height: 300,
+            opacity: [0.5, 0],
+            duration: 800,
+            easing: 'easeOutQuad',
+            complete: () => ripple.remove()
+          });
+        });
+      });
+    }
+
+    // Initialize all animations
+    createInitialParticles();
+    animateHeroText();
+    setupCardHoverEffects();
+    setupParallaxEffect();
+    createFloatingText();
+    setupButtonRipples();
+
+    // Re-run scroll animations when page loads
+    setTimeout(() => setupScrollAnimations(), 500);
+
+    // Back to top button
+    const backToTopBtn = document.getElementById('back-to-top');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 300) {
+        backToTopBtn.classList.add('show');
+      } else {
+        backToTopBtn.classList.remove('show');
+      }
+    });
+
+    backToTopBtn.addEventListener('click', () => {
+      anime({
+        targets: window,
+        scrollTop: 0,
+        duration: 1000,
+        easing: 'easeInOutQuad'
+      });
+    });
+
+    // Hamburger menu
+    const hamburger = document.querySelector('.hamburger');
+    const nav = document.querySelector('.nav-container');
+
+    hamburger.addEventListener('click', () => {
+      nav.classList.toggle('nav-open');
+      
+      if (nav.classList.contains('nav-open')) {
+        anime({
+          targets: '.nav-links',
+          opacity: [0, 1],
+          translateY: [-10, 0],
+          duration: 400,
+          easing: 'easeOutCubic'
+        });
+      }
+    });
+
+    // Language translations
+    const translations = {
+      cs: {
+        "nav-about": "O mně",
+        "nav-interests": "Záliby",
+        "nav-gallery": "Fotogalerie",
+        "nav-animations": "Animace",
+        "hero-name": "Ondřej Zábrodský",
+        "hero-subtitle": "Nadšenec do aut, fotografování a boxu",
+        "about-title": "O mně",
+        "about-text-1": "Ahoj! Jmenuji se <strong>Ondřej Zábrodský</strong> a jsem nadšenec do tří věcí: <strong>aut</strong>, <strong>fotografování</strong> a <strong>boxu</strong>.",
+        "about-text-2": "Auta jsou mojí vášní už od dětství – baví mě na nich vše od zvuku až po aerodynamiku.",
+        "about-text-3": "Rád zachycuji svět skrz objektiv fotoaparátu a box mi pomáhá držet se v kondici a učit se disciplíně.",
+        "about-text-4": "Na tomto webu najdeš informace o mých zálibách, fotkách i možnost, jak mě kontaktovat.",
+        "interests-title": "Záliby",
+        "interest-cars-title": "Auta",
+        "interest-cars-desc": "Moje vášeň pro automobily od dětství. Zvuk motoru, design, rychlost – vše mě fascinuje.",
+        "interest-photo-title": "Fotografování",
+        "interest-photo-desc": "Zachycuji krásu světa skrz objektiv. Od krajin po portréty, vždy hledám ten pravý moment.",
+        "interest-boxing-title": "Box",
+        "interest-boxing-desc": "Box mi pomáhá udržovat kondici a disciplínu. Je to nejen sport, ale i životní filozofie.",
+        "learn-more": "Zjistit více",
+        "contact-title": "Kontaktuj mě",
+        "contact-intro": "Máš zájem o mou tvorbu nebo chceš vědět více? Neváhej se ozvat!",
+        "contact-email-label": "Email",
+        "contact-socials-label": "Sociální sítě",
+        "footer-name": "Ondřej Zábrodský"
+      },
+      en: {
+        "nav-about": "About Me",
+        "nav-interests": "Interests",
+        "nav-gallery": "Photo Gallery",
+        "nav-animations": "Animations",
+        "hero-name": "Ondřej Zábrodský",
+        "hero-subtitle": "Enthusiast of cars, photography, and boxing",
+        "about-title": "About Me",
+        "about-text-1": "Hi! My name is <strong>Ondřej Zábrodský</strong> and I'm passionate about three things: <strong>cars</strong>, <strong>photography</strong>, and <strong>boxing</strong>.",
+        "about-text-2": "Cars have been my passion since childhood – I love everything from the engine sound to aerodynamics.",
+        "about-text-3": "I enjoy capturing the world through my camera lens, and boxing helps me stay fit and learn discipline.",
+        "about-text-4": "On this website, you'll find information about my interests, photos, and how to contact me.",
+        "interests-title": "Interests",
+        "interest-cars-title": "Cars",
+        "interest-cars-desc": "My passion for cars since childhood. Engine sound, design, speed – everything fascinates me.",
+        "interest-photo-title": "Photography",
+        "interest-photo-desc": "I capture the beauty of the world through the lens. From landscapes to portraits, I'm always looking for the perfect moment.",
+        "interest-boxing-title": "Boxing",
+        "interest-boxing-desc": "Boxing helps me maintain fitness and discipline. It's not just a sport, but a life philosophy.",
+        "learn-more": "Learn More",
+        "contact-title": "Contact Me",
+        "contact-intro": "Interested in my work or want to know more? Don't hesitate to get in touch!",
+        "contact-email-label": "Email",
+        "contact-socials-label": "Social Media",
+        "footer-name": "Ondřej Zábrodský"
+      }
+    };
+
+    function setLanguage(lang) {
+      document.querySelectorAll('[data-key]').forEach(element => {
+        const key = element.getAttribute('data-key');
+        if (translations[lang] && translations[lang][key]) {
+          element.innerHTML = translations[lang][key];
+        }
+      });
+      localStorage.setItem('selectedLanguage', lang);
+    }
+
+    // Language selector
+    const languageSelector = document.getElementById('language-selector');
+    languageSelector.addEventListener('change', (e) => {
+      setLanguage(e.target.value);
+    });
+
+    // Load saved language or default to Czech
+    const savedLang = localStorage.getItem('selectedLanguage') || 'cs';
+    languageSelector.value = savedLang;
+    setLanguage(savedLang);
+  </script>
+</body>
+</html>
