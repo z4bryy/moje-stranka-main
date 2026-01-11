@@ -333,7 +333,162 @@
 
   <script src="dark-mode-toggle.js"></script>
 <script>
-    // ===== ADVANCED BACKGROUND ANIMATION SYSTEM =====
+    // ===== SCROLL PROGRESS BAR =====
+    window.addEventListener('scroll', () => {
+      const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const scrolled = (window.scrollY / scrollHeight) * 100;
+      document.getElementById('scroll-progress').style.width = scrolled + '%';
+    });
+
+    // ===== NAVBAR HIDE/SHOW ON SCROLL =====
+    let lastScrollTop = 0;
+    const header = document.querySelector('header');
+    
+    window.addEventListener('scroll', () => {
+      let scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+      
+      if (scrollTop > lastScrollTop && scrollTop > 100) {
+        // Scrolling DOWN
+        header.classList.add('nav-hide');
+      } else {
+        // Scrolling UP
+        header.classList.remove('nav-hide');
+      }
+      lastScrollTop = scrollTop <= 0 ? 0 : scrollTop;
+    });
+
+    // ===== FLOATING BUTTON & CONTACT MENU =====
+    const floatingBtn = document.getElementById('floating-button');
+    const contactMenu = document.querySelector('.contact-menu');
+    let menuOpen = false;
+
+    floatingBtn.addEventListener('click', () => {
+      menuOpen = !menuOpen;
+      if (menuOpen) {
+        contactMenu.classList.add('active');
+        anime({
+          targets: floatingBtn,
+          rotate: 45,
+          duration: 300,
+          easing: 'easeOutCubic'
+        });
+      } else {
+        contactMenu.classList.remove('active');
+        anime({
+          targets: floatingBtn,
+          rotate: 0,
+          duration: 300,
+          easing: 'easeOutCubic'
+        });
+      }
+    });
+
+    // Close menu when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#floating-button') && !e.target.closest('.contact-menu') && menuOpen) {
+        menuOpen = false;
+        contactMenu.classList.remove('active');
+        anime({
+          targets: floatingBtn,
+          rotate: 0,
+          duration: 300
+        });
+      }
+    });
+
+    // Hide floating button on scroll down, show on scroll up
+    let lastScrollY = 0;
+    window.addEventListener('scroll', () => {
+      const currentScrollY = window.scrollY;
+      if (currentScrollY > lastScrollY && currentScrollY > 500) {
+        floatingBtn.classList.add('hide');
+      } else {
+        floatingBtn.classList.remove('hide');
+      }
+      lastScrollY = currentScrollY;
+    });
+
+    // ===== TEXT REVEAL ANIMATIONS =====
+    function setupTextReveal() {
+      const revealElements = document.querySelectorAll('h1, h2, h3, p, .card, .interest-card, .contact');
+      
+      const revealOptions = {
+        threshold: 0.15,
+        rootMargin: '0px 0px -100px 0px'
+      };
+
+      const revealOnScroll = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            anime({
+              targets: entry.target,
+              opacity: [0, 1],
+              translateY: [30, 0],
+              duration: 1000,
+              easing: 'easeOutCubic',
+              delay: 50
+            });
+            revealOnScroll.unobserve(entry.target);
+          }
+        });
+      }, revealOptions);
+
+      revealElements.forEach(element => {
+        revealOnScroll.observe(element);
+      });
+    }
+
+    // ===== SMOOTH SCROLL SPY =====
+    function setupScrollSpy() {
+      const sections = document.querySelectorAll('section');
+      const navLinks = document.querySelectorAll('.nav-links a');
+
+      window.addEventListener('scroll', () => {
+        let current = '';
+        
+        sections.forEach(section => {
+          const sectionTop = section.offsetTop;
+          const sectionHeight = section.clientHeight;
+          if (pageYOffset >= sectionTop - 200) {
+            current = section.getAttribute('id');
+          }
+        });
+
+        navLinks.forEach(link => {
+          link.classList.remove('active');
+          if (link.getAttribute('href').includes(current)) {
+            link.classList.add('active');
+          }
+        });
+      });
+    }
+
+    // ===== PAGE TRANSITION =====
+    function setupPageTransitions() {
+      document.body.classList.add('page-enter');
+
+      document.querySelectorAll('a:not([target="_blank"]):not([href^="#"])').forEach(link => {
+        link.addEventListener('click', function(e) {
+          const href = this.getAttribute('href');
+          
+          if (href && !href.startsWith('mailto:') && !href.startsWith('tel:')) {
+            e.preventDefault();
+            
+            anime({
+              targets: 'body',
+              opacity: 0,
+              duration: 300,
+              easing: 'easeOutCubic',
+              complete: () => {
+                window.location.href = href;
+              }
+            });
+          }
+        });
+      });
+    }
+
+    // ===== ADVANCED BACKGROUND ANIMATION =====
     const bg = document.getElementById("background-animation");
     const particles = [];
     const maxParticles = 25;
@@ -752,6 +907,16 @@
     const savedLang = localStorage.getItem('selectedLanguage') || 'cs';
     languageSelector.value = savedLang;
     setLanguage(savedLang);
+
+    // ===== INITIALIZE ALL FEATURES =====
+    document.addEventListener('DOMContentLoaded', () => {
+      setupTextReveal();
+      setupScrollSpy();
+      setupPageTransitions();
+      
+      // Animate particle circles on load
+      animateParticles();
+    });
   </script>
 </body>
 </html>
